@@ -1,0 +1,28 @@
+workflows:
+  macos-vst3-au:
+    name: Build macOS VST3 & AU
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Configure CMake
+        script: |
+          cmake -B build -G Xcode -DCMAKE_BUILD_TYPE=Release
+      - name: Build VST3 and AU
+        script: |
+          cmake --build build --config Release --target EtherAudioEC1_VST3 EtherAudioEC1_AU -- -j$(sysctl -n hw.ncpu)
+      - name: Package Artifacts
+        script: |
+          mkdir -p artifacts
+          cp -R "build/EtherAudioEC1_artefacts/Release/VST3/Ether Audio EC-1.vst3" artifacts/
+          cp -R "build/EtherAudioEC1_artefacts/Release/AU/Ether Audio EC-1.component" artifacts/
+          cd artifacts
+          zip -r "EtherAudioEC1-macOS.zip" "Ether Audio EC-1.vst3" "Ether Audio EC-1.component"
+    artifacts:
+      - artifacts/EtherAudioEC1-macOS.zip
