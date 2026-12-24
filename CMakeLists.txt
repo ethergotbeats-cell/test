@@ -21,6 +21,7 @@ FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(EtherAudioEC1
     COMPANY_NAME "Ether Audio"
+    BUNDLE_ID "com.etheraudio.ec1"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE

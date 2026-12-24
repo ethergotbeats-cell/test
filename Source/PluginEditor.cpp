@@ -156,7 +156,7 @@ void EtherAudioEC1Editor::paint (juce::Graphics& g)
     chrome.addColour (0.20, juce::Colour (0xffd9e2ec));
     chrome.addColour (0.35, juce::Colour (0xfff5f7fa));
     chrome.addColour (0.50, juce::Colour (0xff7b8794));
-    chrome.addColour (0x80, juce::Colour (0xffe5e7eb));
+    chrome.addColour (0.80, juce::Colour (0xffe5e7eb));
     g.setGradientFill (chrome);
     g.fillAll();
 

@@ -13,15 +13,23 @@ workflows:
     scripts:
       - name: Configure CMake
         script: |
-          cmake -B build -G Xcode -DCMAKE_BUILD_TYPE=Release
+          if ! command -v ninja >/dev/null 2>&1; then
+            brew install ninja
+          fi
+          SDK_PATH=$(xcrun --sdk macosx --show-sdk-path)
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
+            -DCMAKE_C_FLAGS="-isysroot $SDK_PATH" \
+            -DCMAKE_CXX_FLAGS="-isysroot $SDK_PATH"
       - name: Build VST3 and AU
         script: |
           cmake --build build --config Release --target EtherAudioEC1_VST3 EtherAudioEC1_AU -- -j$(sysctl -n hw.ncpu)
       - name: Package Artifacts
         script: |
           mkdir -p artifacts
-          cp -R "build/EtherAudioEC1_artefacts/Release/VST3/Ether Audio EC-1.vst3" artifacts/
-          cp -R "build/EtherAudioEC1_artefacts/Release/AU/Ether Audio EC-1.component" artifacts/
+          cp -R "build/EtherAudioEC1_artefacts/Release/VST3/Ether Audio EC-1.vst3" artifacts/ 2>/dev/null || cp -R "build/EtherAudioEC1_artefacts/VST3/Ether Audio EC-1.vst3" artifacts/
+          cp -R "build/EtherAudioEC1_artefacts/Release/AU/Ether Audio EC-1.component" artifacts/ 2>/dev/null || cp -R "build/EtherAudioEC1_artefacts/AU/Ether Audio EC-1.component" artifacts/
           cd artifacts
           zip -r "EtherAudioEC1-macOS.zip" "Ether Audio EC-1.vst3" "Ether Audio EC-1.component"
     artifacts:
